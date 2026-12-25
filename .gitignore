@@ -1,0 +1,10 @@
+**/bin/
+**/obj/
+.vs/
+*.user
+*.log
+release/
+firmware/tools/
+firmware/*.hex
+firmware/*.ps1
+firmware/*.cmd

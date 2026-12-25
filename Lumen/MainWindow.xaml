@@ -1,0 +1,403 @@
+<Window x:Class="Lumen.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="clr-namespace:Lumen.Controls"
+        xmlns:l="clr-namespace:Lumen"
+        Title="Lumen" Width="1040" Height="712"
+        WindowStyle="SingleBorderWindow" ResizeMode="CanMinimize" Background="Transparent"
+        WindowStartupLocation="CenterScreen" Icon="Assets/lumen.ico"
+        FontFamily="{StaticResource UiFont}" Foreground="{StaticResource TextPrimary}"
+        UseLayoutRounding="True" SnapsToDevicePixels="True">
+
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="56" GlassFrameThickness="-1" ResizeBorderThickness="0"
+                      CornerRadius="0" UseAeroCaptionButtons="False"/>
+    </WindowChrome.WindowChrome>
+
+    <Grid x:Name="Root" ClipToBounds="True">
+        <!-- Base tint over the system acrylic -->
+        <Border x:Name="Tint" Background="{StaticResource WindowTint}"/>
+
+        <!-- Ambient aura: tinted by the live lighting colour -->
+        <Canvas IsHitTestVisible="False">
+            <Ellipse x:Name="AuraA" Width="820" Height="820" Canvas.Left="-300" Canvas.Top="-230"/>
+            <Ellipse x:Name="AuraB" Width="700" Height="700" Canvas.Left="20" Canvas.Top="300"/>
+            <Ellipse x:Name="AuraC" Width="640" Height="640" Canvas.Left="640" Canvas.Top="-300"/>
+        </Canvas>
+
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="60"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- ───────── Title bar ───────── -->
+            <Grid Margin="24,0,12,0">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Grid Width="26" Height="26">
+                        <Ellipse StrokeThickness="3.2">
+                            <Ellipse.Stroke>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#FF35E0FF" Offset="0"/>
+                                    <GradientStop Color="#FF8B5CFF" Offset="0.5"/>
+                                    <GradientStop Color="#FFFF4FB8" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Ellipse.Stroke>
+                        </Ellipse>
+                        <Ellipse Width="7" Height="7" Fill="White"/>
+                    </Grid>
+                    <TextBlock Text="Lumen" FontFamily="{StaticResource DisplayFont}" FontSize="18" FontWeight="SemiBold"
+                               Margin="11,0,0,1" VerticalAlignment="Center"/>
+                    <TextBlock Text="RGB Control" Foreground="{StaticResource TextTertiary}" FontSize="12.5"
+                               Margin="9,2,0,0" VerticalAlignment="Center"/>
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <Border x:Name="StatusPill" Height="30" CornerRadius="15" Padding="12,0,14,0" Margin="0,0,10,0"
+                            Background="#14FFFFFF" BorderBrush="#1FFFFFFF" BorderThickness="1" Cursor="Hand"
+                            WindowChrome.IsHitTestVisibleInChrome="True" MouseLeftButtonUp="StatusPill_Click"
+                            ToolTip="Открыть настройки контроллера">
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse x:Name="StatusDot" Width="8" Height="8" Fill="#FFFFB340" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="StatusText" Text="Поиск контроллера…" FontSize="12.5" Margin="9,0,0,0"
+                                       VerticalAlignment="Center" Foreground="{StaticResource TextSecondary}"/>
+                        </StackPanel>
+                    </Border>
+                    <Button Style="{StaticResource CaptionButton}" Content="&#xE921;" Click="Minimize_Click"
+                            WindowChrome.IsHitTestVisibleInChrome="True" ToolTip="Свернуть"/>
+                    <Button Style="{StaticResource CloseButton}" Content="&#xE8BB;" Click="Close_Click"
+                            WindowChrome.IsHitTestVisibleInChrome="True" ToolTip="Закрыть"/>
+                </StackPanel>
+            </Grid>
+
+            <!-- ───────── Content ───────── -->
+            <Grid Grid.Row="1" Margin="24,0,24,24">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="388"/>
+                    <ColumnDefinition Width="20"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Left: live preview -->
+                <Border Style="{StaticResource GlassCard}" Padding="24,22,24,26">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <DockPanel LastChildFill="False">
+                            <TextBlock Text="Подсветка" Style="{StaticResource CardTitle}"/>
+                            <Border DockPanel.Dock="Right" CornerRadius="11" Padding="10,3" Background="#14FFFFFF">
+                                <TextBlock x:Name="ModeCaption" Text="Радуга" FontSize="12" Foreground="{StaticResource TextSecondary}"/>
+                            </Border>
+                        </DockPanel>
+
+                        <Grid Grid.Row="1" Margin="0,6,0,10">
+                            <c:FanPreview x:Name="Fan" Width="320" Height="320"/>
+                            <ToggleButton x:Name="PowerToggle" Style="{StaticResource PowerButton}" Click="Power_Click"
+                                          ToolTip="Включить / выключить подсветку"/>
+                        </Grid>
+
+                        <StackPanel Grid.Row="2">
+                            <DockPanel Margin="2,0,2,10">
+                                <TextBlock Text="&#xE706;" Style="{StaticResource Icon}" Foreground="{StaticResource TextSecondary}"/>
+                                <TextBlock Text="Яркость" Style="{StaticResource Label}" Margin="10,0,0,0"/>
+                                <TextBlock x:Name="BrightnessValue" Text="80%" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                           FontFamily="{StaticResource DisplayFont}" FontSize="15" FontWeight="SemiBold"/>
+                            </DockPanel>
+                            <Slider x:Name="BrightnessSlider" Style="{StaticResource GlassSlider}" Minimum="0" Maximum="100"
+                                    SmallChange="1" LargeChange="10"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- Right: navigation + pages -->
+                <Grid Grid.Column="2">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <Border Height="46" CornerRadius="16" Background="#12FFFFFF" BorderBrush="#1AFFFFFF" BorderThickness="1" Padding="4">
+                        <Grid x:Name="NavGrid" SizeChanged="NavGrid_SizeChanged">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Border x:Name="NavPill" CornerRadius="12" Background="#24FFFFFF" BorderBrush="#2EFFFFFF" BorderThickness="1">
+                                <Border.RenderTransform>
+                                    <TranslateTransform x:Name="NavPillShift"/>
+                                </Border.RenderTransform>
+                            </Border>
+                            <RadioButton x:Name="NavLight" Grid.Column="0" Style="{StaticResource SegmentButton}" GroupName="Nav" Tag="0">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE790;" Style="{StaticResource Icon}" FontSize="14"/>
+                                    <TextBlock Text="Подсветка" Margin="9,0,0,0" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </RadioButton>
+                            <RadioButton x:Name="NavTimer" Grid.Column="1" Style="{StaticResource SegmentButton}" GroupName="Nav" Tag="1">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE823;" Style="{StaticResource Icon}" FontSize="14"/>
+                                    <TextBlock Text="Таймер" Margin="9,0,0,0" VerticalAlignment="Center"/>
+                                    <Ellipse x:Name="TimerBadge" Width="7" Height="7" Margin="8,0,0,0" Fill="#FFFF9F0A" Visibility="Collapsed"/>
+                                </StackPanel>
+                            </RadioButton>
+                            <RadioButton x:Name="NavSettings" Grid.Column="2" Style="{StaticResource SegmentButton}" GroupName="Nav" Tag="2">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE713;" Style="{StaticResource Icon}" FontSize="14"/>
+                                    <TextBlock Text="Настройки" Margin="9,0,0,0" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </RadioButton>
+                        </Grid>
+                    </Border>
+
+                    <Grid Grid.Row="1" Margin="0,16,0,0">
+
+                        <!-- ═════════ Page: lighting ═════════ -->
+                        <StackPanel x:Name="PageLight">
+                            <StackPanel.RenderTransform>
+                                <TranslateTransform/>
+                            </StackPanel.RenderTransform>
+
+                            <Border Style="{StaticResource GlassCard}" Padding="16,16,16,18">
+                                <StackPanel>
+                                    <TextBlock Text="Эффект" Style="{StaticResource CardTitle}" Margin="6,0,0,10"/>
+                                    <UniformGrid x:Name="ModeGrid" Columns="4" Rows="2"/>
+                                    <Grid x:Name="SpeedRow" Margin="6,14,6,0">
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                        </Grid.RowDefinitions>
+                                        <DockPanel Margin="0,0,0,6">
+                                            <TextBlock Text="&#xE916;" Style="{StaticResource Icon}" FontSize="14" Foreground="{StaticResource TextSecondary}"/>
+                                            <TextBlock Text="Скорость" Style="{StaticResource Label}" Margin="10,0,0,0"/>
+                                            <TextBlock x:Name="SpeedValue" Text="35%" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                                       FontFamily="{StaticResource DisplayFont}" FontSize="14" FontWeight="SemiBold"/>
+                                        </DockPanel>
+                                        <Slider x:Name="SpeedSlider" Grid.Row="1" Style="{StaticResource GlassSlider}" Minimum="0" Maximum="100"
+                                                SmallChange="1" LargeChange="10"/>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource GlassCard}" Margin="0,16,0,0" Padding="20">
+                                <Grid>
+                                    <Grid x:Name="ColorBody">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="24"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <c:ColorWheel x:Name="Wheel" Width="172" Height="172" VerticalAlignment="Center"/>
+                                        <StackPanel Grid.Column="2">
+                                            <DockPanel LastChildFill="False">
+                                                <TextBlock Text="Цвет" Style="{StaticResource CardTitle}"/>
+                                                <StackPanel x:Name="SlotPanel" DockPanel.Dock="Right" Orientation="Horizontal" Margin="0,-4,-4,-4">
+                                                    <RadioButton x:Name="Slot1" Style="{StaticResource ChipButton}" GroupName="Slot" Padding="10,0,12,0" Height="30">
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <Ellipse x:Name="Slot1Dot" Width="12" Height="12" Stroke="#40FFFFFF" StrokeThickness="1"/>
+                                                            <TextBlock x:Name="Slot1Text" Text="Цвет 1" Margin="7,0,0,0" VerticalAlignment="Center" FontSize="12.5"/>
+                                                        </StackPanel>
+                                                    </RadioButton>
+                                                    <RadioButton x:Name="Slot2" Style="{StaticResource ChipButton}" GroupName="Slot" Padding="10,0,12,0" Height="30">
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <Ellipse x:Name="Slot2Dot" Width="12" Height="12" Stroke="#40FFFFFF" StrokeThickness="1"/>
+                                                            <TextBlock x:Name="Slot2Text" Text="Цвет 2" Margin="7,0,0,0" VerticalAlignment="Center" FontSize="12.5"/>
+                                                        </StackPanel>
+                                                    </RadioButton>
+                                                </StackPanel>
+                                            </DockPanel>
+                                            <Grid Margin="0,14,0,0">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="36"/>
+                                                    <ColumnDefinition Width="10"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                <Border x:Name="CurrentSwatch" Width="36" Height="36" CornerRadius="12" BorderBrush="#33FFFFFF" BorderThickness="1"/>
+                                                <TextBox x:Name="HexBox" Grid.Column="2" Style="{StaticResource GlassTextBox}" MaxLength="7"
+                                                         CharacterCasing="Upper" FontFamily="Cascadia Mono, Consolas"/>
+                                            </Grid>
+                                            <WrapPanel x:Name="Swatches" Margin="-3,12,-3,0"/>
+                                        </StackPanel>
+                                    </Grid>
+                                    <Border x:Name="ColorDisabled" CornerRadius="16" Background="#B3101016" Visibility="Collapsed" Margin="-8">
+                                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                            <TextBlock Text="&#xE790;" Style="{StaticResource Icon}" FontSize="26" Foreground="{StaticResource TextSecondary}"/>
+                                            <TextBlock Text="Этот эффект использует весь спектр" Style="{StaticResource Label}" Margin="0,10,0,0" HorizontalAlignment="Center"/>
+                                            <TextBlock Text="Цвет можно выбрать в эффектах «Статичный», «Дыхание», «Градиент» и других"
+                                                       Style="{StaticResource Hint}" Margin="0,4,0,0" HorizontalAlignment="Center" TextAlignment="Center" MaxWidth="320"/>
+                                        </StackPanel>
+                                    </Border>
+                                </Grid>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- ═════════ Page: timer ═════════ -->
+                        <StackPanel x:Name="PageTimer" Visibility="Collapsed">
+                            <StackPanel.RenderTransform>
+                                <TranslateTransform/>
+                            </StackPanel.RenderTransform>
+
+                            <Border Style="{StaticResource GlassCard}" Padding="16,16,16,16">
+                                <StackPanel>
+                                    <TextBlock Text="Что сделать по таймеру" Style="{StaticResource CardTitle}" Margin="6,0,0,10"/>
+                                    <UniformGrid x:Name="ActionGrid" Columns="3">
+                                        <RadioButton x:Name="ActShutdown" Style="{StaticResource TileButton}" GroupName="Act" Tag="0">
+                                            <StackPanel>
+                                                <TextBlock Text="&#xE7E8;" Style="{StaticResource Icon}" FontSize="22"/>
+                                                <TextBlock Text="Выключить ПК" Margin="0,9,0,0" HorizontalAlignment="Center"/>
+                                            </StackPanel>
+                                        </RadioButton>
+                                        <RadioButton x:Name="ActSleep" Style="{StaticResource TileButton}" GroupName="Act" Tag="1">
+                                            <StackPanel>
+                                                <TextBlock Text="&#xE708;" Style="{StaticResource Icon}" FontSize="22"/>
+                                                <TextBlock Text="Сон" Margin="0,9,0,0" HorizontalAlignment="Center"/>
+                                            </StackPanel>
+                                        </RadioButton>
+                                        <RadioButton x:Name="ActLights" Style="{StaticResource TileButton}" GroupName="Act" Tag="2">
+                                            <StackPanel>
+                                                <TextBlock Text="&#xEA80;" Style="{StaticResource Icon}" FontSize="22"/>
+                                                <TextBlock Text="Погасить подсветку" Margin="0,9,0,0" HorizontalAlignment="Center"/>
+                                            </StackPanel>
+                                        </RadioButton>
+                                    </UniformGrid>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource GlassCard}" Margin="0,16,0,0" Padding="22">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="26"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Grid Width="214" Height="214" VerticalAlignment="Center">
+                                        <c:RingProgress x:Name="TimerRing" Thickness="10" RingBrush="{Binding Accent, Source={x:Static l:Theme.Instance}}"/>
+                                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                            <TextBlock x:Name="TimerBig" Text="1:00:00" FontFamily="{StaticResource DisplayFont}" FontSize="40"
+                                                       FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                                            <TextBlock x:Name="TimerSub" Text="" FontSize="12.5" Foreground="{StaticResource TextSecondary}"
+                                                       HorizontalAlignment="Center" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                    </Grid>
+                                    <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                                        <TextBlock Text="Через сколько" Style="{StaticResource CardTitle}" HorizontalAlignment="Left"/>
+                                        <WrapPanel x:Name="PresetPanel" Margin="-4,10,-4,0"/>
+                                        <Grid x:Name="StepperRow" Margin="0,12,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <RepeatButton x:Name="TimerMinus" Style="{StaticResource RoundIconButton}" Content="&#xE738;"/>
+                                            <TextBlock x:Name="TimerMinutesText" Grid.Column="1" Text="60 мин" HorizontalAlignment="Center"
+                                                       VerticalAlignment="Center" FontFamily="{StaticResource DisplayFont}" FontSize="16" FontWeight="SemiBold"/>
+                                            <RepeatButton x:Name="TimerPlus" Grid.Column="2" Style="{StaticResource RoundIconButton}" Content="&#xE710;"/>
+                                        </Grid>
+                                        <Button x:Name="TimerButton" Style="{StaticResource PrimaryButton}" Content="Запустить таймер"
+                                                Margin="0,18,0,0" HorizontalAlignment="Stretch"/>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- ═════════ Page: settings ═════════ -->
+                        <StackPanel x:Name="PageSettings" Visibility="Collapsed">
+                            <StackPanel.RenderTransform>
+                                <TranslateTransform/>
+                            </StackPanel.RenderTransform>
+
+                            <Border Style="{StaticResource GlassCard}">
+                                <StackPanel>
+                                    <TextBlock Text="Контроллер" Style="{StaticResource CardTitle}"/>
+                                    <Grid Margin="0,14,0,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Border x:Name="DeviceIconBg" Width="42" Height="42" CornerRadius="14" Background="#14FFFFFF"
+                                                BorderBrush="#1FFFFFFF" BorderThickness="1" VerticalAlignment="Top">
+                                            <TextBlock x:Name="DeviceIcon" Text="&#xE88E;" Style="{StaticResource Icon}" FontSize="18"/>
+                                        </Border>
+                                        <StackPanel Grid.Column="1" Margin="14,0,12,0" VerticalAlignment="Center">
+                                            <TextBlock x:Name="DeviceTitle" Text="Поиск контроллера…" Style="{StaticResource Label}" FontWeight="SemiBold"/>
+                                            <TextBlock x:Name="DeviceDetail" Text="" Style="{StaticResource Hint}" Margin="0,3,0,0"/>
+                                        </StackPanel>
+                                        <Button x:Name="ReconnectButton" Grid.Column="2" Style="{StaticResource GhostButton}" VerticalAlignment="Top">
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="&#xE72C;" Style="{StaticResource Icon}" FontSize="13"/>
+                                                <TextBlock Text="Искать снова" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                        </Button>
+                                    </Grid>
+                                    <Border Height="1" Background="{StaticResource HairlineBrush}" Margin="0,16"/>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="Светодиодов в цепочке" Style="{StaticResource Label}"/>
+                                            <TextBlock Text="Включите «Статичный» и прибавляйте, пока не загорится вся самая длинная цепочка вентиляторов"
+                                                       Style="{StaticResource Hint}" Margin="0,3,16,0"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <RepeatButton x:Name="LedMinus" Style="{StaticResource RoundIconButton}" Content="&#xE738;"/>
+                                            <TextBox x:Name="LedCountBox" Style="{StaticResource GlassTextBox}" Width="64" Margin="8,0"
+                                                     TextAlignment="Center" MaxLength="3" Padding="4,0"/>
+                                            <RepeatButton x:Name="LedPlus" Style="{StaticResource RoundIconButton}" Content="&#xE710;"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource GlassCard}" Margin="0,16,0,0">
+                                <StackPanel>
+                                    <TextBlock Text="Приложение" Style="{StaticResource CardTitle}"/>
+                                    <CheckBox x:Name="OptTray" Style="{StaticResource ToggleSwitch}" Margin="0,14,0,0">
+                                        <StackPanel>
+                                            <TextBlock Text="Сворачивать в трей при закрытии" Style="{StaticResource Label}"/>
+                                            <TextBlock Text="Таймер продолжит работать в фоне" Style="{StaticResource Hint}" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                    </CheckBox>
+                                    <CheckBox x:Name="OptAutostart" Style="{StaticResource ToggleSwitch}" Margin="0,14,0,0">
+                                        <StackPanel>
+                                            <TextBlock Text="Запускать вместе с Windows" Style="{StaticResource Label}"/>
+                                            <TextBlock Text="Сразу в трей, без окна" Style="{StaticResource Hint}" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                    </CheckBox>
+                                    <CheckBox x:Name="OptForce" Style="{StaticResource ToggleSwitch}" Margin="0,14,0,0">
+                                        <StackPanel>
+                                            <TextBlock Text="Принудительное выключение по таймеру" Style="{StaticResource Label}"/>
+                                            <TextBlock Text="Закрывать программы, не дожидаясь сохранения. Несохранённое пропадёт"
+                                                       Style="{StaticResource Hint}" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                    </CheckBox>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource GlassCard}" Margin="0,16,0,0" Padding="20,16">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="&#xE946;" Style="{StaticResource Icon}" VerticalAlignment="Top" Margin="0,1,12,0"
+                                               Foreground="{StaticResource TextSecondary}"/>
+                                    <TextBlock Grid.Column="1" Style="{StaticResource Hint}">
+                                        Arduino Nano → вход M/B хаба: D6 → D (через 330 Ом), GND → G. Затем зажмите кнопку на хабе
+                                        на 3 с (или M/B на пульте), чтобы он слушал Nano. Подробно — в README.md.
+                                    </TextBlock>
+                                </Grid>
+                            </Border>
+                        </StackPanel>
+                    </Grid>
+                </Grid>
+            </Grid>
+        </Grid>
+    </Grid>
+</Window>
